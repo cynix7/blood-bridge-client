@@ -11,8 +11,9 @@ import {
   MenuIcon,
 } from "lucide-react"
 
-import { useAuth } from "@/components/auth-provider"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { toast } from "sonner"
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -31,6 +32,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { cn } from "cn"
+
+import { authClient } from "@/lib/auth-client"
 
 type NavLink = {
   href: string
@@ -87,10 +90,11 @@ function NavItem({
   )
 }
 
-function UserMenu() {
-  const { user, logout } = useAuth()
+function UserMenu({ onSignOut }: { onSignOut: () => void }) {
+  const { data: session } = authClient.useSession()
   const router = useRouter()
 
+  const user = session?.user
   if (!user) return null
 
   return (
@@ -100,6 +104,7 @@ function UserMenu() {
         className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted"
       >
         <Avatar size="sm">
+          {user.image && <AvatarImage src={user.image} alt={user.name} />}
           <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
         </Avatar>
         <span className="hidden max-w-24 truncate text-sm font-medium lg:inline">
@@ -124,10 +129,7 @@ function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          onClick={() => {
-            logout()
-            router.push("/")
-          }}
+          onClick={onSignOut}
         >
           <LogOutIcon />
           Log out
@@ -138,10 +140,24 @@ function UserMenu() {
 }
 
 export function Navbar() {
-  const { user, logout } = useAuth()
+  const { data: session } = authClient.useSession()
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
+
+  const user = session?.user ?? null
+
+  async function handleSignOut() {
+    const { error } = await authClient.signOut()
+
+    if (error) {
+      toast.error(error.message || "Could not log out. Please try again.")
+      return
+    }
+
+    router.push("/")
+    router.refresh()
+  }
 
   // Logged out: logo + donation requests + login.
   // Logged in:  logo + donation requests + funding + account menu.
@@ -173,7 +189,7 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-2">
           {user ? (
-            <UserMenu />
+            <UserMenu onSignOut={handleSignOut} />
           ) : (
             <Link href="/login" className={buttonVariants()}>
               Log in
@@ -212,6 +228,9 @@ export function Navbar() {
                   <>
                     <div className="mb-1 flex items-center gap-3">
                       <Avatar>
+                        {user.image && (
+                          <AvatarImage src={user.image} alt={user.name} />
+                        )}
                         <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
@@ -237,9 +256,8 @@ export function Navbar() {
                       variant="ghost"
                       className="justify-start text-destructive hover:text-destructive"
                       onClick={() => {
-                        logout()
                         closeSheet()
-                        router.push("/")
+                        void handleSignOut()
                       }}
                     >
                       <LogOutIcon />

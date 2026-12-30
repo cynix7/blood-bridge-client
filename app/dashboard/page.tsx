@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-import { useAuth } from "@/components/auth-provider"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -12,10 +11,29 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { authClient } from "@/lib/auth-client"
+
+// Extra profile fields we store on the user at sign-up (see
+// `additionalFields` in lib/auth.ts).
+type RegistrationFields = {
+  blood_group?: string
+  district?: string
+  upazila?: string
+}
 
 export default function DashboardPage() {
-  const { user } = useAuth()
+  const { data: session, isPending } = authClient.useSession()
   const router = useRouter()
+
+  const user = session?.user
+
+  if (isPending) {
+    return (
+      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
+        <p className="text-sm text-muted-foreground">Loading your dashboard…</p>
+      </main>
+    )
+  }
 
   if (!user) {
     return (
@@ -39,6 +57,8 @@ export default function DashboardPage() {
     )
   }
 
+  const extra = user as typeof user & RegistrationFields
+
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-2">
@@ -46,7 +66,11 @@ export default function DashboardPage() {
           Hello, {user.name.split(" ")[0]}
         </h1>
         <p className="text-muted-foreground">
-          Signed in as {user.email} · Blood group {user.bloodGroup}
+          Signed in as {user.email}
+          {extra.blood_group ? ` · Blood group ${extra.blood_group}` : ""}
+          {extra.district
+            ? ` · ${extra.upazila ? `${extra.upazila}, ` : ""}${extra.district}`
+            : ""}
         </p>
       </div>
       <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
