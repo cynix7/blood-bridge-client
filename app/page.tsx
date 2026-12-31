@@ -95,8 +95,6 @@ function Banner() {
             >
               Join as a donor
             </Link>
-            {/* TODO: the search page is not built yet — this starts working
-                as soon as /search exists. */}
             <Link
               href="/search"
               className={buttonVariants({
