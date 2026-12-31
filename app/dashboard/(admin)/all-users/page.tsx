@@ -29,7 +29,7 @@ import { cn } from "cn"
 import { MoreHorizontalIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { getAllUsers } from "@/lib/api/dashboard"
+import { getAllUsers, updateAdminUser } from "@/lib/api/dashboard"
 import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -149,30 +149,34 @@ export default function AllUsersPage() {
   const startIdx = (currentPage - 1) * PAGE_SIZE
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE)
 
-  function handleStatusChange(id: string, status: UserStatus) {
-    // ── Block / unblock the user on your backend ──
-    // TODO: call your API, for example:
-    // await fetch(`/api/admin/users/${id}`, {
-    //   method: "PATCH",
-    //   body: JSON.stringify({ status }),
-    // })
-    // Optimistically reflect the change so the button swaps.
-    setUsers((prev) =>
-      prev.map((user) => (user.id === id ? { ...user, status } : user))
-    )
+  async function handleStatusChange(id: string, status: UserStatus) {
+    try {
+      const updated = await updateAdminUser(id, { status })
+      setUsers((prev) =>
+        prev.map((user) => (user.id === id ? updated : user))
+      )
+      toast.success(
+        status === "blocked" ? "User has been blocked." : "User has been unblocked."
+      )
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update user status."
+      )
+    }
   }
 
-  function handleRoleChange(id: string, role: AdminUser["role"]) {
-    // ── Give the user a new role on your backend ──
-    // TODO: call your API, for example:
-    // await fetch(`/api/admin/users/${id}`, {
-    //   method: "PATCH",
-    //   body: JSON.stringify({ role }),
-    // })
-    // Optimistically reflect the change so the menu items swap.
-    setUsers((prev) =>
-      prev.map((user) => (user.id === id ? { ...user, role } : user))
-    )
+  async function handleRoleChange(id: string, role: AdminUser["role"]) {
+    try {
+      const updated = await updateAdminUser(id, { role })
+      setUsers((prev) =>
+        prev.map((user) => (user.id === id ? updated : user))
+      )
+      toast.success(`User role updated to ${role}.`)
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update user role."
+      )
+    }
   }
 
   return (

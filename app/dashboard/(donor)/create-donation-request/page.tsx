@@ -66,12 +66,10 @@ export default function CreateDonationRequestPage() {
     if (!user) return
 
     // ── Blocked users cannot create donation requests ──
-    // TODO: once the blocked/status field exists on the user, bail out
-    // here, for example:
-    // if (user.status !== "active") {
-    //   toast.error("Your account is blocked and cannot create requests.")
-    //   return
-    // }
+    if ((user.status ?? "active") !== "active") {
+      toast.error("Your account is blocked and cannot create donation requests.")
+      return
+    }
 
     if (!bloodGroup || !district || !upazila) {
       setError("Please select a blood group, recipient district and upazila.")

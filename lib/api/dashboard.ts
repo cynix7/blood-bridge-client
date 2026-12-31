@@ -1,7 +1,7 @@
 "use server"
 
 import { protectedMutation } from "@/core/server"
-import type { AdminUser } from "@/lib/admin-users"
+import type { AdminUser, UserStatus } from "@/lib/admin-users"
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8000"
 
@@ -42,6 +42,48 @@ export const getAllUsers = async (): Promise<AdminUser[]> => {
     }))
   } catch (error) {
     console.error("Error fetching users:", error)
+    throw error
+  }
+}
+
+/**
+ * PATCH /dashboard/users/:id — update a user's status ("active" | "blocked")
+ * or role ("admin" | "donor" | "volunteer").
+ */
+export const updateAdminUser = async (
+  id: string,
+  data: { status?: UserStatus; role?: AdminUser["role"] }
+): Promise<AdminUser> => {
+  try {
+    const response = await protectedMutation(
+      `${BASE_URL}/dashboard/users/${id}`,
+      "PATCH",
+      data
+    )
+
+    if (!response.ok) {
+      let detail = ""
+      try {
+        const body = await response.json()
+        detail = typeof body?.message === "string" ? body.message : ""
+      } catch {
+        // Body isn't JSON — fall back to the generic message.
+      }
+      throw new Error(detail || "Failed to update user")
+    }
+
+    const body = (await response.json()) as { user?: RawAdminUser }
+    const doc = body.user
+    if (!doc) {
+      throw new Error("Updated user was not returned by the server")
+    }
+
+    return {
+      ...doc,
+      id: doc._id ?? doc.id ?? "",
+    }
+  } catch (error) {
+    console.error("Error updating user:", error)
     throw error
   }
 }
