@@ -26,6 +26,12 @@ const inferUserFields = {
           blood_group: { type: "string", required: true },
           district: { type: "string", required: true },
           upazila: { type: "string", required: true },
+          status: {
+            type: ["active", "blocked"] as ["active", "blocked"],
+            required: true,
+            defaultValue: "active",
+            input: false,
+          },
         },
       },
     },

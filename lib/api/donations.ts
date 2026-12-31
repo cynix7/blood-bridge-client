@@ -1,7 +1,7 @@
 "use server"
 
 import { protectedMutation } from "@/core/server"
-import type { DonationRequest } from "@/lib/donation-requests"
+import type { DonationRequest, DonationStatus } from "@/lib/donation-requests"
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8000"
 
@@ -184,6 +184,94 @@ export const confirmDonation = async (
     }
   } catch (error) {
     console.error("Error confirming donation:", error)
+    throw error
+  }
+}
+
+/**
+ * PATCH /donations/:id — update a donation request's status (e.g.
+ * "inprogress" → "done" or "canceled").
+ */
+export const updateDonationStatus = async (
+  id: string,
+  status: DonationStatus
+): Promise<DonationRequest> => {
+  try {
+    const response = await protectedMutation(
+      `${BASE_URL}/donations/${id}`,
+      "PATCH",
+      { status }
+    )
+
+    const body = (await parseActionResponse(
+      response,
+      "Failed to update donation status"
+    )) as { donation?: RawDonation }
+
+    const doc = body.donation
+    if (!doc) {
+      throw new Error("Updated donation was not returned by the server")
+    }
+
+    return {
+      ...doc,
+      id: doc._id ?? doc.id ?? "",
+      created_at: doc.created_at ?? doc.createdAt,
+    }
+  } catch (error) {
+    console.error("Error updating donation status:", error)
+    throw error
+  }
+}
+
+/**
+ * PATCH /donations/:id — update an existing donation request's fields.
+ */
+export const updateDonation = async (
+  id: string,
+  donationData: Record<string, string>
+): Promise<DonationRequest> => {
+  try {
+    const response = await protectedMutation(
+      `${BASE_URL}/donations/${id}`,
+      "PATCH",
+      donationData
+    )
+
+    const body = (await parseActionResponse(
+      response,
+      "Failed to update donation request"
+    )) as { donation?: RawDonation }
+
+    const doc = body.donation
+    if (!doc) {
+      throw new Error("Updated donation was not returned by the server")
+    }
+
+    return {
+      ...doc,
+      id: doc._id ?? doc.id ?? "",
+      created_at: doc.created_at ?? doc.createdAt,
+    }
+  } catch (error) {
+    console.error("Error updating donation request:", error)
+    throw error
+  }
+}
+
+/**
+ * DELETE /donations/:id — delete a donation request.
+ */
+export const deleteDonation = async (id: string): Promise<void> => {
+  try {
+    const response = await protectedMutation(
+      `${BASE_URL}/donations/${id}`,
+      "DELETE"
+    )
+
+    await parseActionResponse(response, "Failed to delete donation request")
+  } catch (error) {
+    console.error("Error deleting donation request:", error)
     throw error
   }
 }

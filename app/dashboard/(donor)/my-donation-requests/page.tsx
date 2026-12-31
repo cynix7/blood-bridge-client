@@ -21,7 +21,11 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { authClient } from "@/lib/auth-client"
-import { getDonations } from "@/lib/api/donations"
+import {
+  deleteDonation,
+  getDonations,
+  updateDonationStatus,
+} from "@/lib/api/donations"
 import {
   DONATION_STATUSES,
   STATUS_LABEL,
@@ -108,25 +112,34 @@ export default function MyDonationRequestsPage() {
   const startIdx = (currentPage - 1) * PAGE_SIZE
   const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE)
 
-  function handleStatusChange(id: string, status: DonationStatus) {
-    // ── Send the status change to your backend ──
-    // TODO: call your API, for example:
-    // await fetch(`/api/donation-requests/${id}`, {
-    //   method: "PATCH",
-    //   body: JSON.stringify({ status }),
-    // })
-    setRequests((prev) =>
-      prev.map((request) =>
-        request.id === id ? { ...request, status } : request
+  async function handleStatusChange(id: string, status: DonationStatus) {
+    try {
+      const updated = await updateDonationStatus(id, status)
+      setRequests((prev) =>
+        prev.map((request) => (request.id === id ? updated : request))
       )
-    )
+      toast.success(`Donation status updated to ${status}.`)
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not update donation status."
+      )
+    }
   }
 
-  function handleDeleteRequest(id: string) {
-    // ── Delete the request on your backend ──
-    // TODO: call your API, for example:
-    // await fetch(`/api/donation-requests/${id}`, { method: "DELETE" })
-    setRequests((prev) => prev.filter((request) => request.id !== id))
+  async function handleDeleteRequest(id: string) {
+    try {
+      await deleteDonation(id)
+      setRequests((prev) => prev.filter((request) => request.id !== id))
+      toast.success("Donation request deleted.")
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not delete donation request."
+      )
+    }
   }
 
   return (

@@ -20,7 +20,7 @@ import type { DonationRequest } from "@/lib/donation-requests"
 
 export function PendingDonationRequests() {
   const router = useRouter()
-  const { data: session } = authClient.useSession()
+  const { data: session, isPending } = authClient.useSession()
 
   const [requests, setRequests] = React.useState<DonationRequest[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
@@ -50,7 +50,7 @@ export function PendingDonationRequests() {
   }, [])
 
   function handleViewDetails(id: string) {
-    if (!session?.user) {
+    if (!isPending && !session?.user) {
       router.push("/login")
       return
     }

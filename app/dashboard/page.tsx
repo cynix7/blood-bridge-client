@@ -15,7 +15,11 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { authClient } from "@/lib/auth-client"
-import { getDonations } from "@/lib/api/donations"
+import {
+  deleteDonation,
+  getDonations,
+  updateDonationStatus,
+} from "@/lib/api/donations"
 import { getDonorCount } from "@/lib/api/donors"
 import type { DonationRequest, DonationStatus } from "@/lib/donation-requests"
 
@@ -166,26 +170,34 @@ export default function DashboardPage() {
     .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
     .slice(0, 3)
 
-  function handleStatusChange(id: string, status: DonationStatus) {
-    // ── Send the status change to your backend ──
-    // TODO: call your API, for example:
-    // await fetch(`/api/donation-requests/${id}`, {
-    //   method: "PATCH",
-    //   body: JSON.stringify({ status }),
-    // })
-    // Optimistically reflect the change so the Done/Cancel buttons hide.
-    setRequests((prev) =>
-      prev.map((request) =>
-        request.id === id ? { ...request, status } : request
+  async function handleStatusChange(id: string, status: DonationStatus) {
+    try {
+      const updated = await updateDonationStatus(id, status)
+      setRequests((prev) =>
+        prev.map((request) => (request.id === id ? updated : request))
       )
-    )
+      toast.success(`Donation status updated to ${status}.`)
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not update donation status."
+      )
+    }
   }
 
-  function handleDeleteRequest(id: string) {
-    // ── Delete the request on your backend ──
-    // TODO: call your API, for example:
-    // await fetch(`/api/donation-requests/${id}`, { method: "DELETE" })
-    setRequests((prev) => prev.filter((request) => request.id !== id))
+  async function handleDeleteRequest(id: string) {
+    try {
+      await deleteDonation(id)
+      setRequests((prev) => prev.filter((request) => request.id !== id))
+      toast.success("Donation request deleted.")
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not delete donation request."
+      )
+    }
   }
 
   return (

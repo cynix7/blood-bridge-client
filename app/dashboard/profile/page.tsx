@@ -229,6 +229,7 @@ function ProfileForm({ user }: { user: SessionUser }) {
     <form
       onSubmit={(event) => {
         event.preventDefault()
+        if (!editing) return
         void handleSave()
       }}
     >
@@ -236,7 +237,11 @@ function ProfileForm({ user }: { user: SessionUser }) {
         <CardHeader>
           <CardAction>
             {editing ? (
-              <Button type="submit" disabled={saving || uploading}>
+              <Button
+                key="save-btn"
+                type="submit"
+                disabled={saving || uploading}
+              >
                 <SaveIcon className="size-4" />
                 {uploading
                   ? "Uploading…"
@@ -246,9 +251,13 @@ function ProfileForm({ user }: { user: SessionUser }) {
               </Button>
             ) : (
               <Button
+                key="edit-btn"
                 type="button"
                 variant="outline"
-                onClick={() => setEditing(true)}
+                onClick={(event) => {
+                  event.preventDefault()
+                  setEditing(true)
+                }}
               >
                 <PencilIcon className="size-4" />
                 Edit
