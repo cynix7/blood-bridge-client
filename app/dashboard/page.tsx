@@ -21,6 +21,7 @@ import {
   updateDonationStatus,
 } from "@/lib/api/donations"
 import { getDonorCount } from "@/lib/api/donors"
+import { getTotalFunding } from "@/lib/api/funding"
 import type { DonationRequest, DonationStatus } from "@/lib/donation-requests"
 
 // Extra profile fields we store on the user at sign-up (see
@@ -91,11 +92,17 @@ export default function DashboardPage() {
       })
 
     // ── Total Funding ──
-    // TODO: we'll do this later — when the funding API exists, load it the
-    // same way, e.g.:
-    // getFundingTotal().then((amount) => {
-    //   if (!cancelled) setStats((prev) => ({ ...prev, totalFunding: amount }))
-    // })
+    getTotalFunding()
+      .then((amount) => {
+        if (!cancelled) setStats((prev) => ({ ...prev, totalFunding: amount }))
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not load total funding."
+        )
+      })
 
     // ── Total Blood Donation Requests ──
     getDonations()

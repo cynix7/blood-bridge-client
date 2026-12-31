@@ -1,28 +1,36 @@
-import { buttonVariants } from "@/components/ui/button"
-import Link from "next/link"
+import { redirect } from "next/navigation"
+
+import { getSession } from "@/core/server"
+import { getFundings } from "@/lib/api/funding"
+import { FundingClient } from "./funding-client"
 
 export const metadata = {
   title: "Funding | BloodBridge",
 }
 
-export default function FundingPage() {
+export default async function FundingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>
+}) {
+  const session = await getSession()
+  if (!session?.user) {
+    redirect("/login")
+  }
+
+  const [{ status }, fundings] = await Promise.all([
+    searchParams,
+    getFundings(),
+  ])
+
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold">Funding</h1>
-        <p className="text-muted-foreground">
-          Support ongoing campaigns and help cover treatment costs for donors
-          and patients.
-        </p>
-      </div>
-      <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-        Funding campaigns will appear here.
-      </div>
-      <div>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>
-          Back to home
-        </Link>
-      </div>
-    </main>
+    <FundingClient
+      initialFundings={fundings}
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+      }}
+      paymentStatus={status}
+    />
   )
 }
