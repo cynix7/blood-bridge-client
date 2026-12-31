@@ -1,9 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import * as React from "react"
+import { Droplets, HandCoins, Users, type LucideIcon } from "lucide-react"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { DonationRequestsTable } from "@/components/donation-requests-table"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -12,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { authClient } from "@/lib/auth-client"
+import type { DonationRequest, DonationStatus } from "@/lib/donation-requests"
 
 // Extra profile fields we store on the user at sign-up (see
 // `additionalFields` in lib/auth.ts).
@@ -23,9 +26,38 @@ type RegistrationFields = {
 
 export default function DashboardPage() {
   const { data: session, isPending } = authClient.useSession()
-  const router = useRouter()
 
   const user = session?.user
+
+  // The donor's own donation requests — starts empty, filled by your API.
+  const [requests, setRequests] = React.useState<DonationRequest[]>([])
+
+  // Admin-only statistics, shown as featured cards below the welcome
+  // section — filled by your API.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used once the stats API call below is uncommented
+  const [stats, setStats] = React.useState({
+    totalDonors: 0,
+    totalFunding: 0,
+    totalRequests: 0,
+  })
+
+  React.useEffect(() => {
+    // ── Load MY donation requests from your backend ──
+    // TODO: replace with your API call, for example:
+    // if (!user) return
+    // const res = await fetch(`/api/donation-requests?email=${user.email}`)
+    // const rows: DonationRequest[] = await res.json()
+    // setRequests(rows)
+  }, [])
+
+  React.useEffect(() => {
+    // ── Load the dashboard statistics from your backend (admin &
+    // volunteer home) ──
+    // TODO: replace with your API call, for example:
+    // const res = await fetch("/api/admin/stats")
+    // const data = await res.json()
+    // setStats(data) // { totalDonors, totalFunding, totalRequests }
+  }, [])
 
   if (isPending) {
     return (
@@ -59,8 +91,52 @@ export default function DashboardPage() {
 
   const extra = user as typeof user & RegistrationFields
 
+  // Featured statistics cards for the admin dashboard home — icon, count
+  // and title, as specified.
+  const statCards: {
+    title: string
+    count: number
+    icon: LucideIcon
+  }[] = [
+    { title: "Total Donors", count: stats.totalDonors, icon: Users },
+    { title: "Total Funding", count: stats.totalFunding, icon: HandCoins },
+    {
+      title: "Total Blood Donation Requests",
+      count: stats.totalRequests,
+      icon: Droplets,
+    },
+  ]
+
+  // The 3 most recent requests, newest first. (If your API returns them
+  // already sorted you can drop the sort and just take the first 3.)
+  const recentRequests = [...requests]
+    .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
+    .slice(0, 3)
+
+  function handleStatusChange(id: string, status: DonationStatus) {
+    // ── Send the status change to your backend ──
+    // TODO: call your API, for example:
+    // await fetch(`/api/donation-requests/${id}`, {
+    //   method: "PATCH",
+    //   body: JSON.stringify({ status }),
+    // })
+    // Optimistically reflect the change so the Done/Cancel buttons hide.
+    setRequests((prev) =>
+      prev.map((request) =>
+        request.id === id ? { ...request, status } : request
+      )
+    )
+  }
+
+  function handleDeleteRequest(id: string) {
+    // ── Delete the request on your backend ──
+    // TODO: call your API, for example:
+    // await fetch(`/api/donation-requests/${id}`, { method: "DELETE" })
+    setRequests((prev) => prev.filter((request) => request.id !== id))
+  }
+
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
+    <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold">
           Hello, {user.name.split(" ")[0]}
@@ -73,24 +149,53 @@ export default function DashboardPage() {
             : ""}
         </p>
       </div>
-      <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-        Your donation history, requests and funding activity will appear here.
-      </div>
-      <div className="flex gap-2">
-        <Link
-          href="/donation-requests"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Donation requests
-        </Link>
-        <Button
-          variant="ghost"
-          onClick={() => router.push("/")}
-          aria-label="Back to home"
-        >
-          Back to home
-        </Button>
-      </div>
+
+      {/* Admin & volunteer see the 3 featured statistics cards; donors see
+          their own recent donation requests (hidden while empty). */}
+      {user.role === "admin" || user.role === "volunteer" ? (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {statCards.map((card) => (
+            <Card key={card.title}>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <card.icon className="size-5" />
+                  </span>
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    {card.title}
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="font-heading text-3xl font-semibold">
+                  {card.count.toLocaleString()}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </section>
+      ) : (
+        recentRequests.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="font-heading text-lg font-semibold">
+              Recent donation requests
+            </h2>
+            <DonationRequestsTable
+              requests={recentRequests}
+              onStatusChange={handleStatusChange}
+              onDeleteRequest={handleDeleteRequest}
+            />
+            <div>
+              <Link
+                href="/dashboard/my-donation-requests"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                View my all request
+              </Link>
+            </div>
+          </section>
+        )
+      )}
     </main>
   )
 }

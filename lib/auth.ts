@@ -13,6 +13,22 @@ export const auth = betterAuth({
   user: {
     // Extra profile fields stored on the user document at sign-up.
     additionalFields: {
+      role: {
+        // Literal-array type → stored as a string, typed as the union
+        // "admin" | "donor" | "volunteer" on both server and client.
+        type: ["admin", "donor", "volunteer"] as [
+          "admin",
+          "donor",
+          "volunteer",
+        ],
+        // Every new account starts as a donor. `input: false` means the
+        // value is applied server-side only — a client that tries to send
+        // `role: "admin"` at sign-up gets the default instead (changing a
+        // role later must go through a trusted server call).
+        required: true,
+        defaultValue: "donor",
+        input: false,
+      },
       blood_group: { type: "string", required: true },
       district: { type: "string", required: true },
       upazila: { type: "string", required: true },
