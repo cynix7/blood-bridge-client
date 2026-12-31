@@ -90,3 +90,30 @@ export const getDonations = async (
     throw error
   }
 }
+
+/**
+ * GET /donations/pending — public endpoint for the Blood Donation Requests
+ * page. Uses plain `fetch` (no auth token) so unauthenticated visitors can
+ * browse pending requests.
+ */
+export const getPendingDonations = async (): Promise<DonationRequest[]> => {
+  try {
+    const response = await fetch(`${BASE_URL}/donations/pending`, {
+      cache: "no-store",
+    })
+    const donations: unknown = await parseActionResponse(
+      response,
+      "Failed to fetch pending donation requests"
+    )
+
+    const rows = (Array.isArray(donations) ? donations : []) as RawDonation[]
+    return rows.map((doc) => ({
+      ...doc,
+      id: doc._id ?? doc.id ?? "",
+      created_at: doc.created_at ?? doc.createdAt,
+    }))
+  } catch (error) {
+    console.error("Error fetching pending donations:", error)
+    throw error
+  }
+}
