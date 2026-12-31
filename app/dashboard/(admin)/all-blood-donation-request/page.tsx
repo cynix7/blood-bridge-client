@@ -19,7 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { toast } from "sonner"
+
+import { getDonations } from "@/lib/api/donations"
 import { authClient } from "@/lib/auth-client"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   DONATION_STATUSES,
   STATUS_LABEL,
@@ -42,17 +46,35 @@ export default function AllBloodDonationRequestPage() {
   // Every donation request from every user — starts empty, filled by
   // your API.
   const [requests, setRequests] = React.useState<DonationRequest[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all")
   const [page, setPage] = React.useState(1)
 
   React.useEffect(() => {
+    if (!user) return
+
+    let cancelled = false
+    setIsLoading(true)
     // ── Load ALL donation requests (every user) from your backend ──
-    // TODO: replace with your API call, for example:
-    // const res = await fetch("/api/donation-requests")
-    // const rows: DonationRequest[] = await res.json()
-    // setRequests(rows)
-    // (filtering + pagination happen client-side below)
-  }, [])
+    getDonations()
+      .then((rows) => {
+        if (!cancelled) setRequests(rows)
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not load donation requests."
+        )
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
   if (isPending) {
     return (
@@ -160,7 +182,14 @@ export default function AllBloodDonationRequestPage() {
         </Select>
       </div>
 
-      {requests.length === 0 ? (
+      {isLoading ? (
+        <div className="flex flex-col gap-3 rounded-xl border p-4">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : requests.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           No donation requests found.
         </div>

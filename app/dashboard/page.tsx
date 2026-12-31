@@ -3,6 +3,7 @@
 import Link from "next/link"
 import * as React from "react"
 import { Droplets, HandCoins, Users, type LucideIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import { DonationRequestsTable } from "@/components/donation-requests-table"
 import { buttonVariants } from "@/components/ui/button"
@@ -14,6 +15,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { authClient } from "@/lib/auth-client"
+import { getDonations } from "@/lib/api/donations"
+import { getDonorCount } from "@/lib/api/donors"
 import type { DonationRequest, DonationStatus } from "@/lib/donation-requests"
 
 // Extra profile fields we store on the user at sign-up (see
@@ -32,9 +35,8 @@ export default function DashboardPage() {
   // The donor's own donation requests — starts empty, filled by your API.
   const [requests, setRequests] = React.useState<DonationRequest[]>([])
 
-  // Admin-only statistics, shown as featured cards below the welcome
-  // section — filled by your API.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used once the stats API call below is uncommented
+  // Statistics shown as featured cards below the welcome section
+  // (admin & volunteer home).
   const [stats, setStats] = React.useState({
     totalDonors: 0,
     totalFunding: 0,
@@ -42,22 +44,73 @@ export default function DashboardPage() {
   })
 
   React.useEffect(() => {
+    // Only the donor's own requests show here — admins and volunteers see
+    // the statistics cards instead.
+    if (user?.role !== "donor") return
+
+    let cancelled = false
     // ── Load MY donation requests from your backend ──
-    // TODO: replace with your API call, for example:
-    // if (!user) return
-    // const res = await fetch(`/api/donation-requests?email=${user.email}`)
-    // const rows: DonationRequest[] = await res.json()
-    // setRequests(rows)
-  }, [])
+    getDonations({ requester_email: user.email })
+      .then((rows) => {
+        if (!cancelled) setRequests(rows)
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not load your donation requests."
+        )
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
   React.useEffect(() => {
-    // ── Load the dashboard statistics from your backend (admin &
-    // volunteer home) ──
-    // TODO: replace with your API call, for example:
-    // const res = await fetch("/api/admin/stats")
-    // const data = await res.json()
-    // setStats(data) // { totalDonors, totalFunding, totalRequests }
-  }, [])
+    // Only the pages that show the cards need the statistics.
+    if (user?.role !== "admin" && user?.role !== "volunteer") return
+
+    let cancelled = false
+
+    // ── Total Donors ──
+    getDonorCount()
+      .then((count) => {
+        if (!cancelled) setStats((prev) => ({ ...prev, totalDonors: count }))
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not load the donor count."
+        )
+      })
+
+    // ── Total Funding ──
+    // TODO: we'll do this later — when the funding API exists, load it the
+    // same way, e.g.:
+    // getFundingTotal().then((amount) => {
+    //   if (!cancelled) setStats((prev) => ({ ...prev, totalFunding: amount }))
+    // })
+
+    // ── Total Blood Donation Requests ──
+    getDonations()
+      .then((rows) => {
+        if (!cancelled)
+          setStats((prev) => ({ ...prev, totalRequests: rows.length }))
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not load the donation requests count."
+        )
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
   if (isPending) {
     return (

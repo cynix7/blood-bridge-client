@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import * as React from "react"
+import { toast } from "sonner"
 
 import { DonationRequestsTable } from "@/components/donation-requests-table"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -20,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { authClient } from "@/lib/auth-client"
+import { getDonations } from "@/lib/api/donations"
 import {
   DONATION_STATUSES,
   STATUS_LABEL,
@@ -42,14 +44,27 @@ export default function MyDonationRequestsPage() {
   const [page, setPage] = React.useState(1)
 
   React.useEffect(() => {
+    if (!user?.email) return
+
+    let cancelled = false
     // ── Load MY donation requests from your backend ──
-    // TODO: replace with your API call, for example:
-    // if (!user) return
-    // const res = await fetch(`/api/donation-requests?email=${user.email}`)
-    // const rows: DonationRequest[] = await res.json()
-    // setRequests(rows)
+    getDonations({ requester_email: user.email })
+      .then((rows) => {
+        if (!cancelled) setRequests(rows)
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not load your donation requests."
+        )
+      })
+
+    return () => {
+      cancelled = true
+    }
     // (filtering + pagination happen client-side below)
-  }, [])
+  }, [user])
 
   if (isPending) {
     return (

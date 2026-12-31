@@ -27,8 +27,11 @@ import {
 } from "@/components/ui/select"
 import { cn } from "cn"
 import { MoreHorizontalIcon } from "lucide-react"
+import { toast } from "sonner"
 
+import { getAllUsers } from "@/lib/api/dashboard"
 import { authClient } from "@/lib/auth-client"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   USER_STATUSES,
   USER_STATUS_LABEL,
@@ -76,16 +79,33 @@ export default function AllUsersPage() {
 
   // Every user of the site — starts empty, filled by your API.
   const [users, setUsers] = React.useState<AdminUser[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all")
   const [page, setPage] = React.useState(1)
 
   React.useEffect(() => {
+    if (!sessionUser) return
+
+    let cancelled = false
+    setIsLoading(true)
     // ── Load ALL users from your backend ──
-    // TODO: replace with your API call, for example:
-    // const res = await fetch("/api/admin/users")
-    // const rows: AdminUser[] = await res.json()
-    // setUsers(rows)
-  }, [])
+    getAllUsers()
+      .then((rows) => {
+        if (!cancelled) setUsers(rows)
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error ? err.message : "Could not load users."
+        )
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [sessionUser])
 
   if (isPending) {
     return (
@@ -190,7 +210,14 @@ export default function AllUsersPage() {
         </Select>
       </div>
 
-      {users.length === 0 ? (
+      {isLoading ? (
+        <div className="flex flex-col gap-3 rounded-xl border p-4">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : users.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           No users found.
         </div>

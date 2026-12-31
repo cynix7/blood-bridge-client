@@ -15,7 +15,11 @@ export const getToken = async () => {
     if (!session || !session.session?.token) {
         redirect("/unauthorized");
     }
-    return session.session.token;
+    // The backend verifies JWTs against our JWKS (/api/auth/jwks), so
+    // exchange the session for a JWT (issued by better-auth's `jwt`
+    // plugin) instead of sending the opaque session token.
+    const { token } = await auth.api.getToken({ headers: await headers() });
+    return token;
 }
 
 export const protectedMutation = async (api: string, method: string, data?: unknown) => {
