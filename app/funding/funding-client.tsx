@@ -34,15 +34,23 @@ export function FundingClient({
   initialFundings,
   user,
   paymentStatus,
+  loadError,
 }: {
   initialFundings: FundingRecord[]
   user: { name: string; email: string }
   paymentStatus?: string
+  loadError?: string
 }) {
   const router = useRouter()
   const [isModalOpen, setIsModalOpen] = React.useState(false)
   const [amount, setAmount] = React.useState("")
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+
+  React.useEffect(() => {
+    if (loadError) {
+      toast.error(loadError)
+    }
+  }, [loadError])
 
   React.useEffect(() => {
     if (!paymentStatus) return

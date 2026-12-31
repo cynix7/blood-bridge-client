@@ -159,14 +159,22 @@ export default function DashboardPage() {
   // and title, as specified.
   const statCards: {
     title: string
-    count: number
+    value: string
     icon: LucideIcon
   }[] = [
-    { title: "Total Donors", count: stats.totalDonors, icon: Users },
-    { title: "Total Funding", count: stats.totalFunding, icon: HandCoins },
+    {
+      title: "Total Donors",
+      value: stats.totalDonors.toLocaleString(),
+      icon: Users,
+    },
+    {
+      title: "Total Funding",
+      value: `৳${stats.totalFunding.toLocaleString()}`,
+      icon: HandCoins,
+    },
     {
       title: "Total Blood Donation Requests",
-      count: stats.totalRequests,
+      value: stats.totalRequests.toLocaleString(),
       icon: Droplets,
     },
   ]
@@ -240,7 +248,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <p className="font-heading text-3xl font-semibold">
-                  {card.count.toLocaleString()}
+                  {card.value}
                 </p>
               </CardContent>
             </Card>

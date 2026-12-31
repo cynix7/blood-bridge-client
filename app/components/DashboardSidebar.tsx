@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import {
+  Bot,
   Droplets,
   Home,
   LayoutDashboard,
@@ -63,6 +64,12 @@ const menuItemsbyrole: Record<Role, MenuItem[]> = {
       icon: Droplets,
     },
     {
+      id: "donor-ai-chat",
+      name: "AI Assistant",
+      url: "/dashboard/chat",
+      icon: Bot,
+    },
+    {
       id: "donor-profile",
       name: "Profile",
       url: "/dashboard/profile",
@@ -81,6 +88,12 @@ const menuItemsbyrole: Record<Role, MenuItem[]> = {
       name: "All Blood Donation Request",
       url: "/dashboard/all-blood-donation-request",
       icon: Droplets,
+    },
+    {
+      id: "volunteer-ai-chat",
+      name: "AI Assistant",
+      url: "/dashboard/chat",
+      icon: Bot,
     },
     {
       id: "volunteer-profile",
@@ -107,6 +120,12 @@ const menuItemsbyrole: Record<Role, MenuItem[]> = {
       name: "All Blood Donation Request",
       url: "/dashboard/all-blood-donation-request",
       icon: Droplets,
+    },
+    {
+      id: "admin-ai-chat",
+      name: "AI Assistant",
+      url: "/dashboard/chat",
+      icon: Bot,
     },
     {
       id: "admin-profile",

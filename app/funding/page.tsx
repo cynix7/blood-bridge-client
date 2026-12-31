@@ -18,10 +18,25 @@ export default async function FundingPage({
     redirect("/login")
   }
 
-  const [{ status }, fundings] = await Promise.all([
-    searchParams,
-    getFundings(),
-  ])
+  const { status } = await searchParams
+  let fundings: Awaited<ReturnType<typeof getFundings>> = []
+  let loadError: string | undefined
+
+  try {
+    fundings = await getFundings()
+  } catch (err) {
+    if (
+      err &&
+      typeof err === "object" &&
+      "digest" in err &&
+      typeof err.digest === "string" &&
+      err.digest.startsWith("NEXT_")
+    ) {
+      throw err
+    }
+    loadError =
+      err instanceof Error ? err.message : "Could not load funding records."
+  }
 
   return (
     <FundingClient
@@ -31,6 +46,7 @@ export default async function FundingPage({
         email: session.user.email,
       }}
       paymentStatus={status}
+      loadError={loadError}
     />
   )
 }
