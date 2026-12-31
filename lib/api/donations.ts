@@ -117,3 +117,73 @@ export const getPendingDonations = async (): Promise<DonationRequest[]> => {
     throw error
   }
 }
+
+/**
+ * GET /donations/:id — private endpoint to fetch a single donation request.
+ * Returns `null` when not found so the page can call `notFound()`.
+ */
+export const getDonationById = async (
+  id: string
+): Promise<DonationRequest | null> => {
+  try {
+    const response = await protectedMutation(`${BASE_URL}/donations/${id}`, "GET")
+
+    if (response.status === 404) {
+      return null
+    }
+
+    const doc = (await parseActionResponse(
+      response,
+      "Failed to fetch donation request details"
+    )) as RawDonation
+
+    return {
+      ...doc,
+      id: doc._id ?? doc.id ?? "",
+      created_at: doc.created_at ?? doc.createdAt,
+    }
+  } catch (error) {
+    console.error("Error fetching donation details:", error)
+    throw error
+  }
+}
+
+/**
+ * PATCH /donations/:id — confirm a donation by changing its status from
+ * "pending" to "inprogress" and recording the logged-in donor's name & email.
+ */
+export const confirmDonation = async (
+  id: string,
+  donorData: { donor_name: string; donor_email: string }
+): Promise<DonationRequest> => {
+  try {
+    const response = await protectedMutation(
+      `${BASE_URL}/donations/${id}`,
+      "PATCH",
+      {
+        status: "inprogress",
+        donor_name: donorData.donor_name,
+        donor_email: donorData.donor_email,
+      }
+    )
+
+    const body = (await parseActionResponse(
+      response,
+      "Failed to confirm donation"
+    )) as { donation?: RawDonation }
+
+    const doc = body.donation
+    if (!doc) {
+      throw new Error("Updated donation was not returned by the server")
+    }
+
+    return {
+      ...doc,
+      id: doc._id ?? doc.id ?? "",
+      created_at: doc.created_at ?? doc.createdAt,
+    }
+  } catch (error) {
+    console.error("Error confirming donation:", error)
+    throw error
+  }
+}

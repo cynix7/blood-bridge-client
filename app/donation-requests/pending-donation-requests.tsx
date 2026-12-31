@@ -54,7 +54,7 @@ export function PendingDonationRequests() {
       router.push("/login")
       return
     }
-    router.push(`/dashboard/donation-request/${id}`)
+    router.push(`/donations/${id}`)
   }
 
   if (isLoading) {

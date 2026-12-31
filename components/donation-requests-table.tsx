@@ -186,9 +186,7 @@ export function DonationRequestsTable({
                           title="View donation request details"
                           aria-label="View donation request details"
                           onClick={() =>
-                            router.push(
-                              `/dashboard/donation-request/${request.id}`
-                            )
+                            router.push(`/donations/${request.id}`)
                           }
                         >
                           <EyeIcon />
