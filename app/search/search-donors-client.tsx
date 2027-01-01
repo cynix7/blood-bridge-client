@@ -179,7 +179,7 @@ export function SearchDonorsClient() {
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {donors.map((donor) => (
-              <Card key={donor.id}>
+              <Card key={donor.id} className="flex h-full flex-col justify-between">
                 <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
                   <div className="flex items-center gap-3">
                     <Avatar className="size-10">

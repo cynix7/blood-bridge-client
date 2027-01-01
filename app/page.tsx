@@ -84,7 +84,7 @@ function Banner() {
         </Reveal>
 
         <Reveal delayMs={200} className="flex w-full justify-center">
-          <p className="max-w-xl text-balance text-muted-foreground">
+          <p className="max-w-xl leading-relaxed text-balance text-muted-foreground">
             BloodBridge connects voluntary donors with patients in need. Search
             donors by blood group, district and upazila — or join as a donor and
             save a life today.
@@ -147,13 +147,17 @@ function Featured() {
         {features.map((feature, index) => {
           const Icon = feature.icon
           return (
-            <Reveal key={feature.title} delayMs={index * 100}>
-              <div className="h-full rounded-xl border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <Reveal
+              key={feature.title}
+              delayMs={index * 100}
+              className="h-full"
+            >
+              <div className="flex h-full flex-col rounded-xl border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
                 <span className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
                   <Icon className="size-5" />
                 </span>
                 <h3 className="mt-4 font-medium">{feature.title}</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   {feature.description}
                 </p>
               </div>

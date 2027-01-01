@@ -78,7 +78,7 @@ export function PendingDonationRequests() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {requests.map((request) => (
-        <Card key={request.id} className="flex flex-col justify-between">
+        <Card key={request.id} className="flex h-full flex-col justify-between">
           <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
             <div className="flex flex-col gap-1">
               <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
