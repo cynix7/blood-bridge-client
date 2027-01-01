@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { motion } from "framer-motion"
 import { CalendarIcon, ClockIcon, DropletIcon, EyeIcon, MapPinIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -77,8 +78,15 @@ export function PendingDonationRequests() {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {requests.map((request) => (
-        <Card key={request.id} className="flex h-full flex-col justify-between">
+      {requests.map((request, index) => (
+        <motion.div
+          key={request.id}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
+          className="h-full"
+        >
+          <Card className="flex h-full flex-col justify-between transition-shadow duration-200 hover:shadow-md">
           <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
             <div className="flex flex-col gap-1">
               <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -121,7 +129,8 @@ export function PendingDonationRequests() {
               View
             </Button>
           </CardFooter>
-        </Card>
+          </Card>
+        </motion.div>
       ))}
     </div>
   )

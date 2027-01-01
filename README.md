@@ -46,6 +46,7 @@ Finding compatible blood quickly during medical emergencies is often fragmented 
 - `class-variance-authority` (`^0.7.1`) & `cn` (`^0.5.2`) — Component variant and className utilities
 - `next-themes` (`^0.4.6`) — Light/dark theme support
 - `sonner` (`^2.0.8`) — Toast notifications
+- `framer-motion` — Scroll-reveal and staggered card animations
 - `tw-animate-css` (`^1.5.0`) — Tailwind CSS animations
 
 ### Dev Dependencies

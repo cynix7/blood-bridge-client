@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { motion } from "framer-motion"
 import { DropletIcon, MailIcon, MapPinIcon, SearchIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -178,8 +179,15 @@ export function SearchDonorsClient() {
             Found {donors.length} donor{donors.length === 1 ? "" : "s"}
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {donors.map((donor) => (
-              <Card key={donor.id} className="flex h-full flex-col justify-between">
+            {donors.map((donor, index) => (
+              <motion.div
+                key={donor.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
+                className="h-full"
+              >
+                <Card className="flex h-full flex-col justify-between transition-shadow duration-200 hover:shadow-md">
                 <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
                   <div className="flex items-center gap-3">
                     <Avatar className="size-10">
@@ -211,7 +219,8 @@ export function SearchDonorsClient() {
                     <span className="truncate">{donor.email}</span>
                   </div>
                 </CardContent>
-              </Card>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </section>
