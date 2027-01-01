@@ -235,7 +235,10 @@ export default function DashboardPage() {
       {user.role === "admin" || user.role === "volunteer" ? (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {statCards.map((card) => (
-            <Card key={card.title}>
+            <Card
+              key={card.title}
+              className="transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+            >
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

@@ -52,11 +52,15 @@ const stats = [
 
 function Banner() {
   return (
-    <section className="relative overflow-hidden border-b bg-muted/30">
-      {/* Subtle dot grid for depth. */}
+    <section className="relative overflow-hidden border-b bg-gradient-to-b from-primary/[0.06] via-background to-muted/30">
+      {/* Subtle radial glow and dot grid for depth. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 text-foreground opacity-[0.05]"
+        className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 text-foreground opacity-[0.04]"
         style={{
           backgroundImage:
             "radial-gradient(currentColor 1px, transparent 1px)",
@@ -75,7 +79,7 @@ function Banner() {
         <Reveal delayMs={100} className="flex w-full justify-center">
           <h1 className="max-w-2xl font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
             Find the right blood,{" "}
-            <span className="text-destructive">right when it matters</span>
+            <span className="text-primary">right when it matters</span>
           </h1>
         </Reveal>
 
@@ -112,12 +116,13 @@ function Banner() {
         <Reveal delayMs={400} className="flex w-full justify-center">
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
             {BLOOD_GROUPS.map((group) => (
-              <span
+              <Link
                 key={group}
-                className="rounded-md border bg-background px-2.5 py-1 text-sm font-medium text-muted-foreground"
+                href="/search"
+                className="rounded-md border bg-background px-2.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
               >
                 {group}
-              </span>
+              </Link>
             ))}
           </div>
         </Reveal>

@@ -17,7 +17,13 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { initiateFunding, type FundingRecord } from "@/lib/api/funding"
+import { Skeleton } from "@/components/ui/skeleton"
+import { authClient } from "@/lib/auth-client"
+import {
+  getFundings,
+  initiateFunding,
+  type FundingRecord,
+} from "@/lib/api/funding"
 
 function formatFundingDate(value?: string): string {
   if (!value) return "—"
@@ -31,26 +37,49 @@ function formatFundingDate(value?: string): string {
 }
 
 export function FundingClient({
-  initialFundings,
-  user,
   paymentStatus,
-  loadError,
 }: {
-  initialFundings: FundingRecord[]
-  user: { name: string; email: string }
   paymentStatus?: string
-  loadError?: string
 }) {
   const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
+  const user = session?.user
+
+  const [fundings, setFundings] = React.useState<FundingRecord[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [isModalOpen, setIsModalOpen] = React.useState(false)
   const [amount, setAmount] = React.useState("")
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   React.useEffect(() => {
-    if (loadError) {
-      toast.error(loadError)
+    if (!isPending && !user) {
+      router.replace("/login")
     }
-  }, [loadError])
+  }, [isPending, user, router])
+
+  React.useEffect(() => {
+    if (!user) return
+
+    let cancelled = false
+    setIsLoading(true)
+
+    getFundings()
+      .then((rows) => {
+        if (!cancelled) setFundings(rows)
+      })
+      .catch((err) => {
+        toast.error(
+          err instanceof Error ? err.message : "Could not load funding records."
+        )
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
   React.useEffect(() => {
     if (!paymentStatus) return
@@ -68,7 +97,7 @@ export function FundingClient({
 
   async function handleGiveFund(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) return
+    if (isSubmitting || !user) return
 
     const numericAmount = Number(amount)
     if (!Number.isFinite(numericAmount) || numericAmount < 10) {
@@ -94,6 +123,18 @@ export function FundingClient({
     }
   }
 
+  if (isPending || !user) {
+    return (
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </main>
+    )
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -111,7 +152,14 @@ export function FundingClient({
         </Button>
       </div>
 
-      {initialFundings.length === 0 ? (
+      {isLoading ? (
+        <div className="flex flex-col gap-3 rounded-xl border p-4">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : fundings.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           No funding contributions yet. Be the first to give a fund!
         </div>
@@ -126,14 +174,14 @@ export function FundingClient({
               </tr>
             </thead>
             <tbody>
-              {initialFundings.map((item) => (
+              {fundings.map((item) => (
                 <tr
                   key={item.id}
                   className="border-t border-border/60 align-middle"
                 >
                   <td className="px-4 py-3 font-medium">{item.donor_name}</td>
                   <td className="px-4 py-3 font-semibold text-primary">
-                    ৳{item.amount.toLocaleString()} BDT
+                    ৳{Number(item.amount ?? 0).toLocaleString()} BDT
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {formatFundingDate(item.created_at)}
