@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import {
   BadgeCheckIcon,
@@ -13,6 +14,7 @@ import {
 import { buttonVariants } from "@/components/ui/button"
 import { ContactForm } from "@/components/contact-form"
 import { Footer } from "@/components/footer"
+import { QuoteCarousel } from "@/components/quote-carousel"
 import { Reveal } from "@/components/reveal"
 import { BLOOD_GROUPS } from "@/lib/constants"
 
@@ -68,62 +70,77 @@ function Banner() {
         }}
       />
 
-      <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6">
-        <Reveal className="flex w-full justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-            <DropletIcon className="size-3.5 text-destructive" />
-            64 districts · 495 upazilas · one mission
-          </span>
-        </Reveal>
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-20">
+        <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+          <Reveal className="flex w-full justify-center lg:justify-start">
+            <span className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
+              <DropletIcon className="size-3.5 text-destructive" />
+              64 districts · 495 upazilas · one mission
+            </span>
+          </Reveal>
 
-        <Reveal delayMs={100} className="flex w-full justify-center">
-          <h1 className="max-w-2xl font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
-            Find the right blood,{" "}
-            <span className="text-primary">right when it matters</span>
-          </h1>
-        </Reveal>
+          <Reveal delayMs={100} className="flex w-full justify-center lg:justify-start">
+            <h1 className="max-w-2xl font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+              Find the right blood,{" "}
+              <span className="text-primary">right when it matters</span>
+            </h1>
+          </Reveal>
 
-        <Reveal delayMs={200} className="flex w-full justify-center">
-          <p className="max-w-xl leading-relaxed text-balance text-muted-foreground">
-            BloodBridge connects voluntary donors with patients in need. Search
-            donors by blood group, district and upazila — or join as a donor and
-            save a life today.
-          </p>
-        </Reveal>
+          <Reveal delayMs={200} className="flex w-full justify-center lg:justify-start">
+            <p className="max-w-xl leading-relaxed text-balance text-muted-foreground">
+              BloodBridge connects voluntary donors with patients in need. Search
+              donors by blood group, district and upazila — or join as a donor and
+              save a life today.
+            </p>
+          </Reveal>
 
-        <Reveal delayMs={300} className="flex w-full justify-center">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/register"
-              className={buttonVariants({ size: "lg", className: "h-11 px-6" })}
-            >
-              Join as a donor
-            </Link>
-            <Link
-              href="/search"
-              className={buttonVariants({
-                variant: "outline",
-                size: "lg",
-                className: "h-11 px-6",
-              })}
-            >
-              <SearchIcon />
-              Search Donors
-            </Link>
-          </div>
-        </Reveal>
-
-        <Reveal delayMs={400} className="flex w-full justify-center">
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            {BLOOD_GROUPS.map((group) => (
+          <Reveal delayMs={300} className="flex w-full justify-center lg:justify-start">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Link
-                key={group}
-                href="/search"
-                className="rounded-md border bg-background px-2.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                href="/register"
+                className={buttonVariants({ size: "lg", className: "h-11 px-6" })}
               >
-                {group}
+                Join as a donor
               </Link>
-            ))}
+              <Link
+                href="/search"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "h-11 px-6",
+                })}
+              >
+                <SearchIcon />
+                Search Donors
+              </Link>
+            </div>
+          </Reveal>
+
+          <Reveal delayMs={400} className="flex w-full justify-center lg:justify-start">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2 lg:justify-start">
+              {BLOOD_GROUPS.map((group) => (
+                <Link
+                  key={group}
+                  href="/search"
+                  className="rounded-md border bg-background px-2.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                >
+                  {group}
+                </Link>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal delayMs={200} className="mx-auto w-full max-w-lg lg:max-w-none">
+          <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-lg">
+            <Image
+              src="/images/hero-blood-donation.jpg"
+              alt="Voluntary blood donor smiling in a modern clinic"
+              width={800}
+              height={600}
+              priority
+              className="aspect-[4/3] w-full object-cover"
+            />
           </div>
         </Reveal>
       </div>
@@ -267,6 +284,7 @@ export default function HomePage() {
     <>
       <Banner />
       <Featured />
+      <QuoteCarousel />
       <Contact />
       <Footer />
     </>
