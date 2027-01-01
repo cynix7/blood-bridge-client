@@ -28,7 +28,6 @@ export function PendingDonationRequests() {
 
   React.useEffect(() => {
     let cancelled = false
-    setIsLoading(true)
 
     getPendingDonations()
       .then((rows) => {

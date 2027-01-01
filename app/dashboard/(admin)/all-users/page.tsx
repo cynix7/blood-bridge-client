@@ -87,7 +87,6 @@ export default function AllUsersPage() {
     if (!sessionUser) return
 
     let cancelled = false
-    setIsLoading(true)
     // ── Load ALL users from your backend ──
     getAllUsers()
       .then((rows) => {

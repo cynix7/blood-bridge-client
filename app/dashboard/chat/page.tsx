@@ -65,7 +65,7 @@ export default function DashboardChatPage() {
     if (!trimmed || isSending) return
 
     const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+      id: `user-${crypto.randomUUID()}`,
       role: "user",
       content: trimmed,
     }
@@ -74,7 +74,7 @@ export default function DashboardChatPage() {
       .filter((m) => m.id !== "welcome")
       .map(({ role, content }) => ({ role, content }))
 
-    const assistantId = `assistant-${Date.now()}`
+    const assistantId = `assistant-${crypto.randomUUID()}`
     setMessages((prev) => [
       ...prev,
       userMsg,
@@ -103,28 +103,30 @@ export default function DashboardChatPage() {
 
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
-      let fullText = ""
+      const chunks: string[] = []
 
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
 
-        fullText += decoder.decode(value, { stream: true })
+        chunks.push(decoder.decode(value, { stream: true }))
+        const currentText = chunks.join("")
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === assistantId ? { ...m, content: fullText } : m
+            m.id === assistantId ? { ...m, content: currentText } : m
           )
         )
       }
 
-      fullText += decoder.decode()
+      chunks.push(decoder.decode())
+      const finalText = chunks.join("")
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
             ? {
                 ...m,
                 content:
-                  fullText ||
+                  finalText ||
                   "I received your message, but could not generate a reply.",
               }
             : m

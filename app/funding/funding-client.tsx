@@ -61,7 +61,6 @@ export function FundingClient({
     if (!user) return
 
     let cancelled = false
-    setIsLoading(true)
 
     getFundings()
       .then((rows) => {

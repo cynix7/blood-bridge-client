@@ -22,6 +22,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import DashboardLoading from "./loading"
 import { authClient } from "@/lib/auth-client"
 import { BLOOD_GROUPS } from "@/lib/constants"
 import {
@@ -78,6 +80,7 @@ export default function DashboardPage() {
     totalRequests: 0,
   })
   const [allRequests, setAllRequests] = React.useState<DonationRequest[]>([])
+  const [isDataLoading, setIsDataLoading] = React.useState(true)
 
   React.useEffect(() => {
     // Only the donor's own requests show here — admins and volunteers see
@@ -97,6 +100,9 @@ export default function DashboardPage() {
             : "Could not load your donation requests."
         )
       })
+      .finally(() => {
+        if (!cancelled) setIsDataLoading(false)
+      })
 
     return () => {
       cancelled = true
@@ -109,47 +115,46 @@ export default function DashboardPage() {
 
     let cancelled = false
 
-    // ── Total Donors ──
-    getDonorCount()
-      .then((count) => {
-        if (!cancelled) setStats((prev) => ({ ...prev, totalDonors: count }))
-      })
-      .catch((err) => {
-        toast.error(
-          err instanceof Error
-            ? err.message
-            : "Could not load the donor count."
-        )
-      })
-
-    // ── Total Funding ──
-    getTotalFunding()
-      .then((amount) => {
-        if (!cancelled) setStats((prev) => ({ ...prev, totalFunding: amount }))
-      })
-      .catch((err) => {
-        toast.error(
-          err instanceof Error
-            ? err.message
-            : "Could not load total funding."
-        )
-      })
-
-    // ── Total Blood Donation Requests ──
-    getDonations()
-      .then((rows) => {
-        if (!cancelled) {
-          setAllRequests(rows)
-          setStats((prev) => ({ ...prev, totalRequests: rows.length }))
-        }
-      })
-      .catch((err) => {
-        toast.error(
-          err instanceof Error
-            ? err.message
-            : "Could not load the donation requests count."
-        )
-      })
+    Promise.allSettled([
+      getDonorCount()
+        .then((count) => {
+          if (!cancelled) setStats((prev) => ({ ...prev, totalDonors: count }))
+        })
+        .catch((err) => {
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Could not load the donor count."
+          )
+        }),
+      getTotalFunding()
+        .then((amount) => {
+          if (!cancelled) setStats((prev) => ({ ...prev, totalFunding: amount }))
+        })
+        .catch((err) => {
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Could not load total funding."
+          )
+        }),
+      getDonations()
+        .then((rows) => {
+          if (!cancelled) {
+            setAllRequests(rows)
+            setStats((prev) => ({ ...prev, totalRequests: rows.length }))
+          }
+        })
+        .catch((err) => {
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Could not load the donation requests count."
+          )
+        }),
+    ]).finally(() => {
+      if (!cancelled) setIsDataLoading(false)
+    })
 
     return () => {
       cancelled = true
@@ -157,11 +162,7 @@ export default function DashboardPage() {
   }, [user])
 
   if (isPending) {
-    return (
-      <main className="flex w-full flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-sm text-muted-foreground">Loading your dashboard…</p>
-      </main>
-    )
+    return <DashboardLoading />
   }
 
   if (!user) {
@@ -322,7 +323,23 @@ export default function DashboardPage() {
 
       {/* Admin & volunteer see the 3 featured statistics cards + charts; donors
           see their own recent donation requests (hidden while empty). */}
-      {user.role === "admin" || user.role === "volunteer" ? (
+      {isDataLoading ? (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Card key={index}>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-10 shrink-0 rounded-lg" />
+                  <Skeleton className="h-4 w-36" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-9 w-24" />
+              </CardContent>
+            </Card>
+          ))}
+        </section>
+      ) : user.role === "admin" || user.role === "volunteer" ? (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {statCards.map((card) => (

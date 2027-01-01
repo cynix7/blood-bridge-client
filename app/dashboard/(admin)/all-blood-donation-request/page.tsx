@@ -58,7 +58,6 @@ export default function AllBloodDonationRequestPage() {
     if (!user) return
 
     let cancelled = false
-    setIsLoading(true)
     // ── Load ALL donation requests (every user) from your backend ──
     getDonations()
       .then((rows) => {
